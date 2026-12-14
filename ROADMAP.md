@@ -1,8 +1,8 @@
 # Technical Debt & Roadmap
 
-**Last reviewed:** 2026-10-21
+**Last reviewed:** 2026-12-14
 
-This replaces the old `IMPROVEMENT_PLAN.md`. It tracks the remaining technical debt after the October 2026 cleanup, not aspirational feature ideas alone.
+This replaces the old `IMPROVEMENT_PLAN.md`. It tracks the remaining technical debt after the December 2026 dependency sweep, not aspirational feature ideas alone.
 
 ## Completed in the 2026-10 clean-up
 
@@ -17,23 +17,31 @@ This replaces the old `IMPROVEMENT_PLAN.md`. It tracks the remaining technical d
 - Added HSTS, Permissions-Policy, and COOP to the existing security headers.
 - Added `engines`, `packageManager`, `ROADMAP.md`, and an accurate README/AGENTS guide.
 
+## Completed in the 2026-12 dependency sweep
+
+- Landed every deferred major from the October list: `react-pdf` 11.1.0 + `pdfjs-dist` 6.5.438, `framer-motion` 15.0.2, `eslint` 10.17.0, `tailwind-variants` 4.1.0, and `typescript` 6.0.3 (7.0.2 deferred until typescript-eslint supports its API — see planned upgrades below). Verified the résumé viewer (canvas, text and annotation layers), navbar, and mobile menu animation against the new majors.
+- `bun audit` went from 27 vulnerabilities to 0 via the patch/minor updates plus `bun audit fix`.
+- Removed `next-themes`: the site is dark-only, so `app/layout.tsx` now sets the `dark` class on `<html>` directly and `app/providers.tsx` is HeroUI-only.
+- Migrated `next.config.js` to `next.config.ts`.
+- Aligned runtimes on Node 26 LTS ('Lithium', Active LTS since 2026-10-28): `engines.node` is `^26.0.0`, `.nvmrc` and CI (`node-version: 26`) track the latest 26.x patch, Bun is pinned to 1.4.5 in `packageManager` and CI, and the GitHub actions moved to `checkout@v7` / `setup-node@v7`.
+
 ## Open: dependency majors
 
-These are intentionally deferred until they can be tested as a focused change-set.
+One planned upgrade, deliberately deferred:
 
-| Package         | Current | Latest  | Why deferred                                                                      |
-| --------------- | ------- | ------- | --------------------------------------------------------------------------------- |
-| `react-pdf`     | 10.5.0  | 11.0.0  | Major release; re-verify worker build, CSS imports, and PDF.js 6 API changes.     |
-| `pdfjs-dist`    | 5.4.296 | 6.4.299 | Must move with `react-pdf`; worker path and browser support need validation.      |
-| `typescript`    | 5.9.3   | 7.0.2   | Major compiler release; verify Next.js, ESLint, and editor compatibility.         |
-| `eslint`        | 9.39.5  | 10.13.0 | Major release; wait for the flat-config plugin ecosystem to settle.               |
-| `framer-motion` | 11.18.2 | 14.5.0  | HeroUI peer allows it, but the API/runtime change needs visual regression checks. |
+| Package      | Current | Latest | Why deferred                                                                                                                                                                                                                                                                                                                                                          |
+| ------------ | ------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `typescript` | 6.0.3   | 7.0.2  | TS 7.0 ships no programmatic API; typescript-eslint (latest 8.75.0) throws on TS 7 and has no support for the TS 7.1 API yet (typescript-eslint/typescript-eslint#10940). Upgrade when ESLint support is native. The side-by-side alias layout (`@typescript/native` + `@typescript/typescript6`) works as a stopgap but is not wanted here — plain 6.0.3 until then. |
+
+`bun outdated` will flag `typescript` on every sweep until this lands; that row is expected. When it does land, revisit `.vscode/settings.json` (`typescript.tsdk`) — the editor service may need to stay on 6 or move with the new API.
+
+One peer lag to re-check on each sweep: `eslint-plugin-jsx-a11y` 6.10.2 declares `eslint ^9`, but its rules load and run correctly under ESLint 10 (verified via `--print-config`). Drop the lag note once jsx-a11y ships a release claiming ESLint 10 support.
 
 Use `bun outdated` to re-check. Update one major at a time, run `bun run check`, `bun run build`, and manually verify the résumé viewer and navbar animations.
 
 ## Open: product and content
 
-- **Theme:** the site is dark-only. Either implement a real light theme (navbar, panels, publications, PDF viewer) or remove `next-themes` and set the `dark` class directly. The current setup is documented as dark-only but still carries the theme provider.
+- **Light theme:** the site is dark-only by design and `next-themes` has been removed in favour of a direct `dark` class on `<html>`. A real light theme (navbar, panels, publications, PDF viewer) remains a product decision, not debt.
 - **Projects section:** the biggest content gap. Add project cards with stack tags and repository/demo links.
 - **Skills:** add a small categorised stack summary, either in About or a separate section.
 - **Contact:** replace `mailto:` with a validated form and a provider such as Resend, including spam protection and success/error states.
@@ -47,7 +55,6 @@ Use `bun outdated` to re-check. Update one major at a time, run `bun run check`,
 - **PDF viewer:** add a visible retry control on load failure and consider rendering only the first page (already the case) with a clear page count.
 - **Analytics:** pick a privacy-first option or Vercel Analytics; update the privacy note if one is added.
 - **Bundle analysis:** add `@next/bundle-analyzer` as a one-off script rather than a permanent dependency.
-- **`next.config.js`:** migrate to `next.config.ts` when touching the config again; no functional urgency.
 - **`types/` and `lib/`:** do not reintroduce empty catch-all folders. Colocate types and helpers with their consumers.
 
 ## Verification checklist

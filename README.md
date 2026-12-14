@@ -9,7 +9,7 @@ Personal portfolio for Jesper Falkenby, deployed at [falkenby.com](https://falke
 - **UI:** [React 19](https://react.dev/) + [HeroUI 2](https://heroui.com/)
 - **Styling:** [Tailwind CSS 4](https://tailwindcss.com/) with [Tailwind Variants](https://tailwind-variants.org)
 - **PDF viewer:** [react-pdf](https://github.com/wojtekmaj/react-pdf) + [PDF.js](https://mozilla.github.io/pdf.js/)
-- **Theme:** [next-themes](https://github.com/pacocoursey/next-themes), pinned to dark mode
+- **Theme:** dark-only; the `dark` class is set directly on `<html>`
 - **Package manager:** [Bun](https://bun.sh/)
 - **Hosting:** [Vercel](https://vercel.com/) with [Cloudflare](https://www.cloudflare.com/) DNS
 
@@ -22,12 +22,12 @@ HeroUI lists `framer-motion` as a peer dependency; it is declared explicitly bec
 - Animated starfield and nebula background; the canvas pauses only while the tab is hidden
 - SEO metadata, JSON-LD `Person` data, sitemap, and robots rules
 - Accessibility basics: skip link, landmark structure, visible focus styles
-- Security headers configured in `next.config.js`
+- Security headers configured in `next.config.ts`
 
 ## Requirements
 
-- [Node.js](https://nodejs.org/) **20.9 or newer**
-- [Bun](https://bun.sh/) **1.4 or newer**
+- [Node.js](https://nodejs.org/) **26 LTS** (see `.nvmrc`)
+- [Bun](https://bun.sh/) **1.4.5 or newer**
 
 ## Getting Started
 
@@ -77,7 +77,7 @@ Open [http://localhost:3000](http://localhost:3000).
 - Résumé PDF: `public/resume.pdf`
 - Profile image: `public/profile.webp` (1200 × 1195)
 
-The site is intentionally dark-only. `next-themes` is pinned to the `dark` class and system switching is disabled.
+The site is intentionally dark-only. The `dark` class is set on `<html>` in `app/layout.tsx`; there is no theme provider or system switching.
 
 ## Roadmap
 
@@ -85,7 +85,7 @@ Known technical debt and planned work are tracked in [`ROADMAP.md`](ROADMAP.md).
 
 ## Deployment
 
-Vercel builds the site automatically on push. The build command is `bun run build`; the project requires Node.js 20.9 or newer. Cloudflare handles DNS, and the security headers in `next.config.js` are applied by Next.js at runtime.
+Vercel builds the site automatically on push. The build command is `bun run build`; the project runs on Node.js 26 LTS. Cloudflare handles DNS, and the security headers in `next.config.ts` are applied by Next.js at runtime.
 
 ## AI Assistance
 

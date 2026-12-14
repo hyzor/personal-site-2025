@@ -100,4 +100,15 @@ body::before {
   animation: fade-in-out 2s ease-in-out infinite;
 }
 
+/* Faint dot grid for section panels, tinted to match the starfield palette.
+   Painted as a background layer so it stays behind panel content. */
+.section-panel-pattern {
+  background-image: radial-gradient(
+    circle,
+    rgba(165, 180, 252, 0.1) 1.1px,
+    transparent 1.1px
+  );
+  background-size: 36px 36px;
+}
+
 @config "../tailwind.config.mjs";

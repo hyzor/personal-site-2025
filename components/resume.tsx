@@ -10,6 +10,9 @@ import "react-pdf/dist/Page/TextLayer.css";
 const RESUME_URL = "/resume.pdf";
 // US Letter, in PDF points — used until the real page size is known.
 const FALLBACK_PAGE_WIDTH = 612;
+// Below this render width the PDF text gets too small to read, so the page
+// keeps this width and the wrapper scrolls horizontally instead.
+const MIN_RENDER_WIDTH = 640;
 const MIN_SCALE = 0.4;
 const MAX_SCALE = 1.75;
 // Render the canvas at a higher resolution than CSS pixels so the text stays
@@ -113,10 +116,10 @@ const Resume = () => {
       });
   }, []);
 
+  const renderWidth =
+    availableWidth > 0 ? Math.max(availableWidth, MIN_RENDER_WIDTH) : 0;
   const scale =
-    availableWidth > 0
-      ? clamp(availableWidth / pageWidth, MIN_SCALE, MAX_SCALE)
-      : 0;
+    renderWidth > 0 ? clamp(renderWidth / pageWidth, MIN_SCALE, MAX_SCALE) : 0;
   const renderPixelRatio = clamp(
     devicePixelRatio,
     MIN_PIXEL_RATIO,
@@ -124,22 +127,27 @@ const Resume = () => {
   );
 
   return (
-    <div ref={containerRef} className="flex w-full justify-center">
-      <Document
-        error={<ResumeError />}
-        file={RESUME_URL}
-        loading={<ResumeLoading />}
-        onLoadSuccess={handleDocumentLoad}
+    <div ref={containerRef} className="w-full overflow-x-auto">
+      <div
+        className="mx-auto flex justify-center"
+        style={{ width: renderWidth > 0 ? renderWidth : "100%" }}
       >
-        {scale > 0 && (
-          <Page
-            className="shadow-lg"
-            devicePixelRatio={renderPixelRatio}
-            pageNumber={1}
-            scale={scale}
-          />
-        )}
-      </Document>
+        <Document
+          error={<ResumeError />}
+          file={RESUME_URL}
+          loading={<ResumeLoading />}
+          onLoadSuccess={handleDocumentLoad}
+        >
+          {scale > 0 && (
+            <Page
+              className="shadow-lg"
+              devicePixelRatio={renderPixelRatio}
+              pageNumber={1}
+              scale={scale}
+            />
+          )}
+        </Document>
+      </div>
     </div>
   );
 };

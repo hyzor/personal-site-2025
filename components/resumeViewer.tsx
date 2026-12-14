@@ -50,6 +50,9 @@ const ResumeViewer = () => {
   return (
     <div ref={containerRef} className="w-full">
       {shouldLoad ? <Resume /> : <ResumePlaceholder label="Loading résumé…" />}
+      <p className="mt-2 hidden text-center text-xs text-default-500 max-[735px]:block">
+        Swipe sideways on the résumé to read the full page.
+      </p>
       <p className="mt-4 text-center text-sm">
         <a
           className="text-default-500 underline-offset-4 transition-colors hover:text-foreground hover:underline motion-reduce:transition-none"

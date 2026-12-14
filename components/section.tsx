@@ -42,7 +42,10 @@ export function Section({
             : "[text-shadow:0_2px_16px_rgba(0,0,0,0.85)]",
         )}
       >
-        <HeadingTag className={title()} id={`${id}-heading`}>
+        <HeadingTag
+          className={title({ hero: headingLevel === 1 })}
+          id={`${id}-heading`}
+        >
           {sectionTitle}
         </HeadingTag>
         {children}

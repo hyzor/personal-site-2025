@@ -15,7 +15,7 @@ export function Publications() {
           key={publication.title}
           className="rounded-2xl border border-default-200/60 p-5 sm:p-6"
         >
-          <h3 className="text-xl font-semibold">{publication.title}</h3>
+          <h3 className="text-xl font-medium">{publication.title}</h3>
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
             {publication.institution} •{" "}
             <time dateTime={publication.date}>
@@ -23,7 +23,7 @@ export function Publications() {
             </time>{" "}
             • {publication.description}
           </p>
-          <div className="mt-4 space-y-3">
+          <div className="mt-4 space-y-3 leading-relaxed">
             {publication.body.paragraphs.map((paragraph, index) => (
               <p key={index} className="text-gray-700 dark:text-gray-300">
                 {paragraph}

@@ -254,7 +254,7 @@ export const Navbar = () => {
                   <a
                     aria-current={isActive ? "location" : undefined}
                     className={clsx(
-                      "inline-flex items-center rounded-full px-4 py-1.5 text-sm whitespace-nowrap transition-colors duration-200 sm:text-[15px]",
+                      "inline-flex items-center rounded-full px-4 py-1.5 text-[13px] tracking-[0.14em] whitespace-nowrap uppercase transition-colors duration-200",
                       "focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none",
                       isActive
                         ? "bg-white/10 font-medium text-white ring-1 ring-white/10"
@@ -345,7 +345,7 @@ export const Navbar = () => {
                   <a
                     aria-current={isActive ? "location" : undefined}
                     className={clsx(
-                      "block rounded-xl px-4 py-2.5 text-base transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none",
+                      "block rounded-xl px-4 py-2.5 text-[15px] tracking-[0.14em] uppercase transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none",
                       isActive
                         ? "bg-white/10 font-medium text-white ring-1 ring-white/10"
                         : "text-zinc-300 hover:bg-white/[0.06] hover:text-white",

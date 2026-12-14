@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type MouseEvent,
+} from "react";
 import { Link } from "@heroui/link";
 import {
   Navbar as HeroUINavbar,
@@ -28,8 +34,30 @@ const easeInOutCubic = (progress: number) =>
     ? 4 * progress * progress * progress
     : 1 - Math.pow(-2 * progress + 2, 3) / 2;
 
+const SOCIAL_LINK_CLASSNAME =
+  "group grid h-10 w-10 place-items-center rounded-full bg-white/[0.06] text-zinc-200 ring-1 ring-white/10 transition-colors duration-200 hover:bg-white/[0.12] hover:text-white focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none";
+
+interface SocialLinkProps {
+  ariaLabel: string;
+  href: string;
+  Icon: ComponentType<{ size?: number }>;
+  isExternal?: boolean;
+}
+
+const SocialLink = ({ ariaLabel, href, Icon, isExternal }: SocialLinkProps) => (
+  <Link
+    isExternal={isExternal}
+    aria-label={ariaLabel}
+    className={SOCIAL_LINK_CLASSNAME}
+    href={href}
+  >
+    <Icon size={20} />
+  </Link>
+);
+
 export const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const scrollFrameRef = useRef<number | null>(null);
   const scrollCleanupRef = useRef<(() => void) | null>(null);
@@ -116,6 +144,21 @@ export const Navbar = () => {
     };
   }, []);
 
+  // The bar rests nearly clear at the top of the page and firms up once
+  // content starts scrolling beneath it, so links stay readable.
+  useEffect(() => {
+    const onScroll = () => {
+      const next = window.scrollY > 8;
+
+      setIsScrolled((prev) => (prev === next ? prev : next));
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   useEffect(() => {
     const observerOptions = {
       root: null,
@@ -166,29 +209,30 @@ export const Navbar = () => {
     };
   }, []);
 
+  const isBarSolid = isScrolled || isMenuOpen;
+
   return (
-    <div className="fixed inset-x-0 top-0 z-50 border-b border-white/15 bg-gradient-to-b from-[#30303a]/80 via-[#27272f]/76 to-[#202026]/81 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_18px_45px_-26px_rgba(0,0,0,0.85)] backdrop-blur-2xl backdrop-saturate-50">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/[0.08] via-transparent to-transparent"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"
-      />
+    <div
+      className={clsx(
+        "fixed inset-x-0 top-0 z-50 border-b backdrop-blur-xl backdrop-saturate-150 transition-colors duration-300",
+        isBarSolid
+          ? "border-white/10 bg-black/45"
+          : "border-white/[0.06] bg-black/20",
+      )}
+    >
       <HeroUINavbar
         isMenuOpen={isMenuOpen}
         height="3rem"
         maxWidth="full"
         position="static"
         onMenuOpenChange={setIsMenuOpen}
-        className="relative bg-transparent border-none"
+        className="relative border-none bg-transparent"
         classNames={{
-          wrapper:
-            "bg-transparent px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden",
-          menu: "bg-[#202026]/90 backdrop-blur-2xl backdrop-saturate-50",
+          wrapper: "mx-auto max-w-7xl bg-transparent px-4 sm:px-6 lg:px-8",
+          menu: "bg-black/70 backdrop-blur-xl backdrop-saturate-150",
           menuItem: "bg-transparent",
-          toggle: "text-zinc-200",
+          toggle:
+            "rounded-full text-zinc-100 transition-colors hover:bg-white/[0.08]",
         }}
       >
         {/* Equal empty grow items on both sides keep the cluster in the true center. */}
@@ -200,21 +244,21 @@ export const Navbar = () => {
         />
 
         <NavbarContent as="div" className="hidden lg:flex" justify="center">
-          <ul className="flex h-full flex-nowrap items-stretch justify-center overflow-x-hidden">
+          <ul className="flex flex-nowrap items-center justify-center gap-1 overflow-x-hidden">
             {siteConfig.navItems.map((item) => {
               const targetId = item.href.replace("#", "");
               const isActive = activeSection === targetId;
 
               return (
-                <NavbarItem key={item.href} className="h-full flex-shrink-0">
+                <NavbarItem key={item.href} className="flex-shrink-0">
                   <a
                     aria-current={isActive ? "location" : undefined}
                     className={clsx(
-                      "relative inline-flex h-full items-center px-3 text-sm whitespace-nowrap transition-colors duration-200 sm:px-4 sm:text-base",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101013]",
+                      "inline-flex items-center rounded-full px-4 py-1.5 text-sm whitespace-nowrap transition-colors duration-200 sm:text-[15px]",
+                      "focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none",
                       isActive
-                        ? "bg-white/[0.08] font-medium text-white after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-white/70"
-                        : "text-zinc-300/85 hover:bg-white/[0.05] hover:text-white",
+                        ? "bg-white/10 font-medium text-white ring-1 ring-white/10"
+                        : "text-zinc-300 hover:bg-white/[0.06] hover:text-white",
                     )}
                     href={item.href}
                     onClick={(event) => handleSmoothScroll(event, item.href)}
@@ -228,33 +272,27 @@ export const Navbar = () => {
 
           <span
             aria-hidden="true"
-            className="h-5 w-px flex-shrink-0 bg-white/15"
+            className="h-5 w-px flex-shrink-0 bg-white/10"
           />
 
-          <div className="flex flex-shrink-0 items-center gap-3">
-            <Link
-              isExternal
-              aria-label="Github"
-              className="group"
+          <div className="flex flex-shrink-0 items-center gap-2">
+            <SocialLink
+              ariaLabel="Github"
               href={siteConfig.links.github}
-            >
-              <GithubIcon className="text-zinc-300/75 transition-colors group-hover:text-white" />
-            </Link>
-            <Link
+              Icon={GithubIcon}
               isExternal
-              aria-label="LinkedIn"
-              className="group"
+            />
+            <SocialLink
+              ariaLabel="LinkedIn"
               href={siteConfig.links.linkedin}
-            >
-              <LinkedInIcon className="text-zinc-300/75 transition-colors group-hover:text-white" />
-            </Link>
-            <Link
-              aria-label="Email"
-              className="group"
+              Icon={LinkedInIcon}
+              isExternal
+            />
+            <SocialLink
+              ariaLabel="Email"
               href={siteConfig.links.email}
-            >
-              <MailIcon className="text-zinc-300/75 transition-colors group-hover:text-white" />
-            </Link>
+              Icon={MailIcon}
+            />
           </div>
         </NavbarContent>
 
@@ -269,35 +307,29 @@ export const Navbar = () => {
           className="flex basis-1 pl-2 pr-2 lg:hidden"
           justify="end"
         >
-          <NavbarItem className="flex flex-shrink-0 items-center gap-3">
-            <Link
-              isExternal
-              aria-label="Github"
-              className="group"
+          <NavbarItem className="flex flex-shrink-0 items-center gap-2">
+            <SocialLink
+              ariaLabel="Github"
               href={siteConfig.links.github}
-            >
-              <GithubIcon className="text-zinc-300/75 transition-colors group-hover:text-white" />
-            </Link>
-            <Link
+              Icon={GithubIcon}
               isExternal
-              aria-label="LinkedIn"
-              className="group"
+            />
+            <SocialLink
+              ariaLabel="LinkedIn"
               href={siteConfig.links.linkedin}
-            >
-              <LinkedInIcon className="text-zinc-300/75 transition-colors group-hover:text-white" />
-            </Link>
-            <Link
-              aria-label="Email"
-              className="group"
+              Icon={LinkedInIcon}
+              isExternal
+            />
+            <SocialLink
+              ariaLabel="Email"
               href={siteConfig.links.email}
-            >
-              <MailIcon className="text-zinc-300/75 transition-colors group-hover:text-white" />
-            </Link>
+              Icon={MailIcon}
+            />
             <NavbarMenuToggle
               aria-label={
                 isMenuOpen ? "Close navigation menu" : "Open navigation menu"
               }
-              className="ml-1 text-zinc-200 touch-manipulation"
+              className="ml-1 touch-manipulation"
             />
           </NavbarItem>
         </NavbarContent>
@@ -313,10 +345,10 @@ export const Navbar = () => {
                   <a
                     aria-current={isActive ? "location" : undefined}
                     className={clsx(
-                      "relative block rounded-xl px-3 py-2 text-lg transition-colors",
+                      "block rounded-xl px-4 py-2.5 text-base transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none",
                       isActive
-                        ? "bg-white/[0.08] font-medium text-white after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-white/70"
-                        : "text-zinc-300/85 hover:bg-white/[0.05] hover:text-white",
+                        ? "bg-white/10 font-medium text-white ring-1 ring-white/10"
+                        : "text-zinc-300 hover:bg-white/[0.06] hover:text-white",
                     )}
                     href={item.href}
                     onClick={(event) => {

@@ -1,16 +1,8 @@
 "use client";
 
-import type { ThemeProviderProps } from "next-themes";
-
 import * as React from "react";
 import { HeroUIProvider } from "@heroui/system";
 import { useRouter } from "next/navigation";
-import { ThemeProvider as NextThemesProvider } from "next-themes";
-
-export interface ProvidersProps {
-  children: React.ReactNode;
-  themeProps?: ThemeProviderProps;
-}
 
 declare module "@react-types/shared" {
   interface RouterConfig {
@@ -20,12 +12,10 @@ declare module "@react-types/shared" {
   }
 }
 
-export function Providers({ children, themeProps }: ProvidersProps) {
+// The site is dark-only: the `dark` class is set on <html> in app/layout.tsx,
+// so no theme provider is needed.
+export function Providers({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
-  return (
-    <HeroUIProvider navigate={router.push}>
-      <NextThemesProvider {...themeProps}>{children}</NextThemesProvider>
-    </HeroUIProvider>
-  );
+  return <HeroUIProvider navigate={router.push}>{children}</HeroUIProvider>;
 }

@@ -72,7 +72,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html suppressHydrationWarning lang="en">
+    <html className="dark" lang="en">
       <head>
         <StructuredData />
       </head>
@@ -89,13 +89,7 @@ export default function RootLayout({
           Skip to main content
         </a>
         <AnimatedBackground />
-        <Providers
-          themeProps={{
-            attribute: "class",
-            defaultTheme: "dark",
-            enableSystem: false,
-          }}
-        >
+        <Providers>
           <div className="relative flex flex-col z-10">
             <Navbar />
             <main

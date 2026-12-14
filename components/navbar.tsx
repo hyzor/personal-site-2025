@@ -232,7 +232,7 @@ export const Navbar = () => {
           menu: "bg-black/70 backdrop-blur-xl backdrop-saturate-150",
           menuItem: "bg-transparent",
           toggle:
-            "rounded-full text-zinc-100 transition-colors hover:bg-white/[0.08]",
+            "rounded-full bg-white/[0.06] text-zinc-100 ring-1 ring-white/10 transition-colors hover:bg-white/[0.12]",
         }}
       >
         {/* Equal empty grow items on both sides keep the cluster in the true center. */}
@@ -329,7 +329,9 @@ export const Navbar = () => {
               aria-label={
                 isMenuOpen ? "Close navigation menu" : "Open navigation menu"
               }
-              className="ml-1 touch-manipulation"
+              // Explicit size: HeroUI's default toggle box collapses to a 2px
+              // strip, leaving the visible icon lines outside the hit area.
+              className="ml-3 h-10 w-10 touch-manipulation"
             />
           </NavbarItem>
         </NavbarContent>

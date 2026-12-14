@@ -16,10 +16,12 @@ export default function Error({
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
-      <p className="text-sm font-medium uppercase tracking-[0.3em] text-default-500">
+      <p className="pl-[0.3em] text-sm font-medium uppercase tracking-[0.3em] text-default-500">
         Error
       </p>
-      <h1 className="text-3xl font-semibold">Something went wrong</h1>
+      <h1 className="pl-[0.18em] text-3xl font-medium uppercase tracking-[0.18em]">
+        Something went wrong
+      </h1>
       <p className="max-w-md text-default-500" role="alert">
         The page could not be rendered. Try again, or return to the home page.
       </p>

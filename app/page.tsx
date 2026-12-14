@@ -31,7 +31,13 @@ export default function Home() {
         title="Jesper Falkenby"
         showScrollIndicator
       >
-        <div className={subtitle({ class: "mt-2" })}>Full-Stack Developer</div>
+        <div
+          className={subtitle({
+            class: "mt-2 pl-[0.3em] text-sm tracking-[0.3em] uppercase",
+          })}
+        >
+          Full-Stack Developer
+        </div>
         <div className="mt-8 flex justify-center">
           <Image
             alt="Jesper Falkenby - Full-Stack Developer"
@@ -52,7 +58,7 @@ export default function Home() {
         <Publications />
       </Section>
       <Section headingLevel={2} id="about" title="About">
-        <div className="mt-8 space-y-4">
+        <div className="mt-8 space-y-4 leading-relaxed">
           {aboutData.paragraphs.map((paragraph, index) => (
             <p key={index}>{paragraph}</p>
           ))}

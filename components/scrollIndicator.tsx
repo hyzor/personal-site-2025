@@ -42,7 +42,7 @@ export function ScrollIndicator() {
       className="pointer-events-none absolute bottom-8 left-1/2 transform -translate-x-1/2 transition-opacity duration-300 motion-reduce:transition-none"
     >
       <div className="flex flex-col items-center gap-2.5">
-        <span className="pl-[0.35em] text-[10px] font-medium tracking-[0.35em] text-zinc-400 uppercase">
+        <span className="pl-[0.3em] text-[10px] font-medium tracking-[0.3em] text-zinc-400 uppercase">
           Scroll
         </span>
         <span
